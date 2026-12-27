@@ -1,0 +1,121 @@
+# DentFlow AI — Round 4 Build Checklist (Team ShadeX)
+
+- **Competition:** SparkX '26 — Round 4 (Working Prototype)
+- **Submission Deadline:** **3 Jan 2027, 23:59** (Tag: `submission_4`)
+- **Grand Finale:** **9 Jan 2027, E401 UCSC**
+- **Budget:** LKR 0 / USD 0 (100% Free Tier)
+- **Target KPI:** ≤ 90 seconds Voice-Stop → Quote Approved
+
+---
+
+## 0. Initial Repo & Design System Setup (Lead — Done Once)
+
+- [x] `backend/` folder structure (`main.py`, `requirements.txt`, `.env.example`, `app/{api/v1,core,services}`)
+- [x] Python `.venv` created and FastAPI dependencies verified (`/health` + `/docs`)
+- [x] `frontend/` Next.js 14 (TypeScript + Tailwind CSS + App Router) scaffolded
+- [x] Shared packages installed (`lucide-react`, `recharts`, `html2canvas`, `jspdf`)
+- [x] Frontend route folders (`/queue`, `/chart/[id]`, `/quote/[id]`, `/handout/[id]`, `/follow-up`)
+- [x] Root `.gitignore`, `.env.example`, and `frontend/.env.local.example`
+- [x] Shared data contract (`frontend/src/lib/types.ts`)
+- [x] Clinical design system (`tailwind.config.ts`, `globals.css`, EN/SI/TA fonts in `layout.tsx`, `StatusBadge.tsx`, `AppShell.tsx`)
+- [x] `README.md` updated with folder structure, setup steps, and branch workflow
+- [ ] Run `npx tsc --noEmit && npm run lint && npm run build` inside `frontend/`
+- [ ] Commit & push initial setup to `main`
+
+---
+
+## 1. Team Tracks & Branches (Claim Before Coding)
+
+Create your branch from `main` — never push unfinished work directly to `main`.
+
+| Track | Modules | Feature Branch | Owner |
+|---|---|---|---|
+| **Track A: Backend & AI** | M1 + M2 | `feat/track-a-backend` | _Claim here_ |
+| **Track B: Frontend Core** | M3 (Screens 0–2C) | `feat/track-b-core-ui` | _Claim here_ |
+| **Track C: Quotes & PDF** | M4 + M5 (Screens 3–4) | `feat/track-c-quotes-pdf` | _Claim here_ |
+| **Track D: QA, Copy & Tracker** | M6 (Screen 5 + i18n + QA) | `feat/track-d-followup-qa` | _Claim here_ |
+
+---
+
+## 2. Day-1 Free-Tier Account Setup (Do Once)
+
+- [ ] **Vercel:** Connect `ShadeX_DentFlowAI`, set Root Directory to `frontend` (LKR 0)
+- [ ] **Render:** Create Web Service, Root Directory `backend`, start command `uvicorn main:app --host 0.0.0.0 --port $PORT` (LKR 0)
+- [ ] **Supabase:** Create 1 free project (Singapore/Mumbai region), run `schema.sql` (LKR 0)
+- [ ] **Google AI Studio:** Generate 1 free Gemini Flash API key (LKR 0)
+- [ ] **Groq Cloud:** Generate 1 free API key for Whisper transcription (LKR 0)
+
+---
+
+## 3. Module Checklists (M1–M6)
+
+### M1 — Backend Core, DB Schema & Seed Data | Owner: `____________`
+- [ ] **M1.1** FastAPI project with CORS (`localhost:3000` + `*.vercel.app`) & `/docs` Swagger UI *(starter done)*
+- [ ] **M1.2** Create Supabase PostgreSQL tables: `patients`, `consultations`, `tooth_findings`, `fee_schedule`, `quotes`, `follow_ups`
+- [ ] **M1.3** Write Sri Lankan seed data (8 demo patients incl. *Kasun Perera* — Penicillin allergy, `si`, Tooth 16 RCT + Zirconia Crown, Tooth 37 Scaling, LKR 53,000; 15+ LKR procedures)
+- [ ] **M1.4** CRUD endpoints: `GET/POST /api/v1/queue`, `PATCH /api/v1/queue/{id}/status`, `GET/PUT /api/v1/fees`
+- [ ] **M1.5** Automatic in-memory fallback store if `SUPABASE_URL`/`SUPABASE_KEY` are empty
+- [ ] **M1.6** Deploy backend on Render free tier & verify `/health` and `/docs` load cleanly
+
+### M2 — Voice-to-FDI Charting & Dental NLP Engine | Owner: `____________`
+- [ ] **M2.1** `POST /api/v1/voice/parse` accepting raw transcript JSON OR uploaded audio clip (`multipart/form-data`)
+- [ ] **M2.2** Strict JSON Gemini Flash prompt extracting `[{tooth_fdi, surface, condition, procedure_code, fee_lkr, visit_stage, confidence}]` (validate valid FDI `11–48`)
+- [ ] **M2.3** Handle Sri Lankan spoken phrasing (`"upper right 6"` → `16`, `"lower left 7"` → `37`, `"RCT"`, `"scaling"`, `"distal caries"`)
+- [ ] **M2.4** Deterministic regex/keyword fallback parser (fires if key missing, >8s timeout, or invalid JSON)
+- [ ] **M2.5** Return `low_confidence: true` when any confidence `< 0.75` or tooth cannot be mapped
+- [ ] **M2.6** Bundle 3 preloaded sample audio/transcript clips (RCT + Crown, Scaling, Low-Confidence Ambiguous Input)
+
+### M3 — Launch, Queue & Interactive 32-Tooth FDI Chart (Screens 0–2C) | Owner: `____________`
+- [ ] **M3.1** Screen 0 (`/`): Passwordless chair selector (`Chair 01 / 02`), Dentist vs. Receptionist toggle, `"Enter Clinic Workspace"` & `"Jump to Voice Demo"` CTAs
+- [ ] **M3.2** Screen 1A–1D (`/queue`): Status tabs (`All`, `In Chair`, `Waiting`, `Completed`), EN/SI/TA badges, search bar & allergy pill (`Allergy: Penicillin`)
+- [ ] **M3.3** `+ Quick Walk-In` modal calling `POST /api/v1/queue`
+- [ ] **M3.4** Interactive 32-Tooth FDI Odontogram (`Odontogram32.tsx`): Upper `18–11 | 21–28`, Lower `48–41 | 31–38`, `≥44px` touch targets, color + text code (`CAR`, `RCT`, `CRN`, `SCL`)
+- [ ] **M3.5** Browser Web Speech API mic capture (Ready → Listening → Mapped) + `"Play Sample Voice Note"` button
+- [ ] **M3.6** Yellow Low-Confidence Recovery Banner (`Re-speak` / `Tap Tooth to Fix Manually`) + live LKR total strip & timer start
+
+### M4 — Itemized LKR Quote & Visit Staging Engine (Screen 3) | Owner: `____________`
+- [ ] **M4.1** Screen 3 (`/quote/[id]`): Read-only 32-tooth verification strip + itemized procedure table
+- [ ] **M4.2** Interactive Tooth Popover (e.g., Tooth 16 → RCT LKR 18,000 + Zirconia Crown LKR 24,000 = LKR 42,000)
+- [ ] **M4.3** Editable LKR fee inputs, clinic discount/adjustment field, Visit Stage dropdown (`Visit 1 / 2 / 3`)
+- [ ] **M4.4** Pay-Per-Visit Installment Split toggle showing exact Visit 1 / Visit 2 / Visit 3 LKR subtotals
+- [ ] **M4.5** Reversible row delete with 5-second **Undo** toast + `+ Add Procedure` modal from clinic fee schedule
+- [ ] **M4.6** `Approve & Generate Patient Pass` calling `POST /api/v1/quotes` (`is_locked: true`), stops `≤90s` timer, navigates to `/handout/[id]`
+
+### M5 — Bilingual Patient Handout, A4 PDF & WhatsApp Share (Screen 4) | Owner: `____________`
+- [ ] **M5.1** Screen 4 (`/handout/[id]`): Strict **Read-Only** Patient View (zero edit, delete, or `+ Add Procedure` icons)
+- [ ] **M5.2** Trilingual switcher pill: `English | Sinhala + English | Tamil + English` via `src/lib/i18n.ts`
+- [ ] **M5.3** Plain-language labels beside clinical codes (`RCT — Root Canal Therapy`) + Visit 1/2/3 LKR roadmap & aftercare checklist
+- [ ] **M5.4** A4 PDF export (`window.print()` with `@media print` or `html2canvas` after `document.fonts.ready`) + confirmation modal — verify **no `□□□` Sinhala/Tamil boxes**
+- [ ] **M5.5** Mobile WhatsApp Preview Overlay + real click-to-WhatsApp share (`https://wa.me/{phone}?text=...`)
+- [ ] **M5.6** Visible **PDPA Privacy & Consent Checkbox** required before enabling WhatsApp share
+
+### M6 — Follow-Up Tracker, Trilingual Copy, KPI Timer & Deployment (Screen 5) | Owner: `____________`
+- [ ] **M6.1** Screen 5 (`/follow-up`): Dynamic KPI cards (`Active Multi-Visit Plans`, `Avg. Time Saved`, `Multi-Visit LKR Pipeline`)
+- [ ] **M6.2** Filterable retention table (`All`, `Advised`, `Scheduled`, `Completed`), search bar & 1-click status dropdown (`PATCH /api/v1/follow-ups/{id}`)
+- [ ] **M6.3** Trilingual WhatsApp Reminder Modal (`EN / SI+EN / TA+EN` via `wa.me`, marks `last_reminded_at`)
+- [ ] **M6.4** Natively verify natural Sinhala & Tamil translations for all 15+ dental procedures & aftercare checklists
+- [ ] **M6.5** Wire global `≤90s` Chairside Timer pill from Voice Start (Screen 2) → Quote Approved (Screen 3)
+- [ ] **M6.6** Deploy `frontend/` to Vercel with `NEXT_PUBLIC_API_URL` pointing to Render; test in Incognito on mobile & desktop
+
+---
+
+## 4. Quick Integration Checklist (Before Tagging `submission_4`)
+
+- [ ] **M1 ↔ M3:** New walk-in on `/queue` immediately appears in status tabs and opens in `/chart/[id]`
+- [ ] **M2 ↔ M3:** `"Play Sample Voice Note"` highlights FDI teeth (and triggers yellow banner on ambiguous sample)
+- [ ] **M3 ↔ M4:** Proceeding to `/quote/[id]` carries all mapped/edited findings and computes accurate Visit 1/2/3 totals
+- [ ] **M4 ↔ M5:** Approving a quote locks it, stops the `≤90s` timer, and renders read-only EN/SI/TA handout + crisp PDF + `wa.me` link
+- [ ] **M5 ↔ M6:** Approved multi-visit plan appears on `/follow-up` as `Advised` with working reminder modal
+
+---
+
+## 5. SparkX '26 Judge-Proof Checklist
+
+- [ ] **1. Zero-Mic Judge Demo:** Prominent `"Play Sample Voice Note"` button on Screen 2A
+- [ ] **2. Live ≤90s KPI Timer:** Visible elapsed timer badge proving the Round 3 KPI
+- [ ] **3. Offline / Error Resilience:** Regex fallback + in-memory seed store (never show a white error screen)
+- [ ] **4. Read-Only Safety & Undo:** Edit/delete + Undo on Screen 3; locked Read-Only Pass on Screen 4
+- [ ] **5. Privacy Consent Step:** Visible PDPA notice & WhatsApp opt-in checkbox on Screen 4
+- [ ] **6. Real Pilot Screenshot:** Demo live Vercel link to 1–2 Round 3 LOI dentists if possible
+- [ ] **7. Clean 2-Minute Video:** Full loop backup recorded on Google Drive
+- [ ] **8. Updated GitHub & Tag:** Live URLs, Functional vs. Simulated table, AI disclosure in `README.md`, push tag `submission_4`

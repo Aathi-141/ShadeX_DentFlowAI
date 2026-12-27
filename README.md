@@ -362,17 +362,64 @@ Direct flow links for each stage are in the [Submission 2 document](docs/submiss
 
 ## Repository Structure
 
-```
+```text
 ShadeX_DentFlowAI/
 ├── README.md
+├── .gitignore
+├── .env.example                 # Safe template of all env vars (no real keys)
+├── backend/                     # Python FastAPI (Render Free Tier)
+│   ├── main.py                  # Entry point, CORS, /health
+│   ├── requirements.txt
+│   ├── .env.example             # Optional SUPABASE_URL/KEY, GROQ_API_KEY, GEMINI_API_KEY
+│   └── app/
+│       ├── api/v1/              # M1/M2: queue, fees, voice, quotes, followups
+│       ├── core/                # config, db (Supabase + memory fallback), seed
+│       └── services/            # voice_parser (Whisper/LLM + regex fallback)
+├── frontend/                    # Next.js 14 + TypeScript + Tailwind (Vercel Free Tier)
+│   ├── .env.local.example       # NEXT_PUBLIC_API_URL=http://localhost:8000
+│   └── src/
+│       ├── app/                 # /, /queue, /chart/[id], /quote/[id], /handout/[id], /follow-up
+│       ├── components/          # Odontogram32, VoiceCapture, QuoteTable, PdfHandout, Modals
+│       └── lib/                 # types.ts (shared contract), api.ts, i18n.ts, sampleAudio.ts
 └── docs/
-    ├── submission_1/    SparkX26submission_1_TeamShadeX.pdf   (Problem & Solution Proposal)
-    ├── submission-2/    SparkX26_S2_TeamShadeX.pdf            (UI/UX Prototype)
-    ├── submission-3/    TeamShadeX_submission3.pdf            (Audience & Market Validation)
-    └── submission_4/    Working prototype (coming soon)
+    ├── submission_1/            SparkX26submission_1_TeamShadeX.pdf
+    ├── submission-2/            SparkX26_S2_TeamShadeX.pdf
+    ├── submission-3/            TeamShadeX_submission3.pdf + evidence/
+    └── submission-4/            Round 4 report & demo links (in progress)
 ```
 
-> The source code folders (`frontend/`, `backend/`, etc.) will be added with Submission 4.
+---
+
+## Local Setup (For Team ShadeX & Reviewers)
+
+### 1. Backend (FastAPI — runs offline with zero API keys)
+```bash
+cd backend
+python -m venv .venv
+source .venv/Scripts/activate     # Windows Git Bash (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+- Health check: `http://localhost:8000/health` → `{"status":"ok","db_mode":"memory"}`
+- Swagger docs: `http://localhost:8000/docs`
+
+### 2. Frontend (Next.js 14)
+```bash
+cd frontend
+cp .env.local.example .env.local
+npm install
+npm run dev
+```
+- Open `http://localhost:3000`
+
+### 3. Team Branch Workflow
+Create a branch for your assigned track — never push unfinished work directly to `main`:
+- **Track A (M1 + M2 — Backend & AI):** `feat/track-a-backend`
+- **Track B (M3 — Screens 0–2C & FDI Chart):** `feat/track-b-core-ui`
+- **Track C (M4 + M5 — Quotes, PDF & WhatsApp):** `feat/track-c-quotes-pdf`
+- **Track D (M6 — Follow-Up, i18n, Timer & QA):** `feat/track-d-followup-qa`
+
+*(Release tag for Submission 4 will be `submission_4`.)*
 
 ---
 
