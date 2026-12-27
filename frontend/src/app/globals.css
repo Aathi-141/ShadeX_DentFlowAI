@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Core surfaces & borders */
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --muted-surface: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Brand (Clinical Deep Teal) */
+  --brand: #0f4c5c;
+  --brand-hover: #0b3a47;
+  --brand-soft: #e6f2f4;
+
+  /* Text hierarchy */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Clinical status colors (always pair with text code) */
+  --car-text: #b91c1c;
+  --car-bg: #fef2f2;
+  --car-border: #fecaca;
+
+  --rct-text: #b45309;
+  --rct-bg: #fffbeb;
+  --rct-border: #fde68a;
+
+  --scl-text: #0f766e;
+  --scl-bg: #f0fdfa;
+  --scl-border: #99f6e4;
+
+  --neutral-text: #334155;
+  --neutral-bg: #f1f5f9;
+  --neutral-border: #cbd5e1;
+}
+
+@layer base {
+
+  html,
+  body {
+    background-color: var(--canvas);
+    color: var(--text-primary);
+    font-family: var(--font-inter), var(--font-sinhala), var(--font-tamil),
+      system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Ensure consistent hairline border color */
+  * {
+    border-color: var(--border);
+  }
+}
+
+@layer components {
+
+  /* Flat clinical buttons (6px radius, 44px touch target) */
+  .btn-primary {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-muted-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-destructive {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-clinical-car-text transition-colors hover:bg-clinical-car-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-car-border focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .clinical-card {
+    @apply rounded-lg border border-border bg-surface;
+  }
+}
+
+@layer utilities {
+
+  /* Always use on FDI tooth numbers and LKR amounts */
+  .clinical-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-family: var(--font-inter), var(--font-sinhala), var(--font-tamil),
+      system-ui, sans-serif !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
