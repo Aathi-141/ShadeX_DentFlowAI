@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sample_rct_crown",
+    "title": "RCT + Zirconia Crown & Scaling",
+    "description": "Primary Sri Lankan chairside dictation mapping Tooth 16 (RCT + CRN) and Tooth 37 (SCL).",
+    "expected_low_confidence": false,
+    "transcript": "Upper right 6 deep distal caries, advise RCT and zirconia crown. Lower left 7 mild calculus, schedule scaling."
+  },
+  {
+    "id": "sample_scaling_filling",
+    "title": "Scaling & Composite Filling",
+    "description": "Routine hygiene and restorative case mapping Tooth 31 (SCL) and Tooth 26 (FIL).",
+    "expected_low_confidence": false,
+    "transcript": "Lower left 1 mild calculus, schedule scaling and polishing. Upper left 6 occlusal caries, advise composite filling."
+  },
+  {
+    "id": "sample_low_confidence",
+    "title": "Ambiguous Input (Low-Confidence Demo)",
+    "description": "Intentionally vague dictation with no clear FDI tooth to trigger the yellow Recovery Banner.",
+    "expected_low_confidence": true,
+    "transcript": "Patient says something hurts near the back tooth, maybe needs a filling or checkup, hard to see clearly."
+  }
+]

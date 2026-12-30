@@ -1,9 +1,16 @@
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 LanguageCode = Literal["en", "si", "ta"]
 PatientStatus = Literal["waiting", "in_chair", "completed"]
 VisitStage = Literal[1, 2, 3]
+
+VALID_FDI_TEETH: frozenset[int] = frozenset(
+    list(range(11, 19))
+    + list(range(21, 29))
+    + list(range(31, 39))
+    + list(range(41, 49))
+)
 
 
 class PatientCreate(BaseModel):
@@ -36,3 +43,48 @@ class FeeScheduleItem(BaseModel):
     name_ta: str = Field(..., min_length=1, max_length=160)
     default_fee_lkr: int = Field(..., ge=0)
     default_visit_stage: VisitStage = 1
+
+
+class ToothFindingParsed(BaseModel):
+    tooth_fdi: int = Field(..., examples=[16])
+    surface: str = Field(default="full", examples=["distal"])
+    condition: str = Field(default="clinical finding", examples=["deep caries"])
+    procedure_code: str = Field(..., examples=["RCT"])
+    fee_lkr: int = Field(..., ge=0, examples=[18000])
+    visit_stage: VisitStage = 1
+    confidence: float = Field(..., ge=0.0, le=1.0, examples=[0.94])
+
+    @field_validator("tooth_fdi")
+    @classmethod
+    def validate_fdi(cls, value: int) -> int:
+        if value not in VALID_FDI_TEETH:
+            raise ValueError(f"Invalid FDI tooth number: {value}. Must be in 11-18, 21-28, 31-38, 41-48.")
+        return value
+
+
+class VoiceParseRequest(BaseModel):
+    patient_id: str = Field(default="p_001", max_length=64)
+    transcript: str = Field(
+        ...,
+        min_length=1,
+        max_length=4000,
+        examples=[
+            "Upper right 6 deep distal caries, advise RCT and zirconia crown. Lower left 7 mild calculus, schedule scaling."
+        ],
+    )
+
+
+class VoiceParseResponse(BaseModel):
+    engine: Literal["gemini-flash", "regex-fallback"]
+    low_confidence: bool
+    transcript: str = ""
+    message: str | None = None
+    findings: list[ToothFindingParsed] = Field(default_factory=list)
+
+
+class SampleVoiceClip(BaseModel):
+    id: str
+    title: str
+    description: str
+    expected_low_confidence: bool
+    transcript: str
