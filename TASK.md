@@ -19,8 +19,8 @@
 - [x] Shared data contract (`frontend/src/lib/types.ts`)
 - [x] Clinical design system (`tailwind.config.ts`, `globals.css`, EN/SI/TA fonts in `layout.tsx`, `StatusBadge.tsx`, `AppShell.tsx`)
 - [x] `README.md` updated with folder structure, setup steps, and branch workflow
-- [ ] Run `npx tsc --noEmit && npm run lint && npm run build` inside `frontend/`
-- [ ] Commit & push initial setup to `main`
+- [x] Run `npx tsc --noEmit && npm run lint && npm run build` inside `frontend/`
+- [x] Commit & push initial setup to `main`
 
 ---
 
@@ -39,31 +39,31 @@ Create your branch from `main` — never push unfinished work directly to `main`
 
 ## 2. Day-1 Free-Tier Account Setup (Do Once)
 
-- [ ] **Vercel:** Connect `ShadeX_DentFlowAI`, set Root Directory to `frontend` (LKR 0)
-- [ ] **Render:** Create Web Service, Root Directory `backend`, start command `uvicorn main:app --host 0.0.0.0 --port $PORT` (LKR 0)
-- [ ] **Supabase:** Create 1 free project (Singapore/Mumbai region), run `schema.sql` (LKR 0)
-- [ ] **Google AI Studio:** Generate 1 free Gemini Flash API key (LKR 0)
-- [ ] **Groq Cloud:** Generate 1 free API key for Whisper transcription (LKR 0)
+- [x] **Vercel (Frontend):** Connect `ShadeX_DentFlowAI`, Root Directory `frontend` (`https://dentflow-ai-sigma.vercel.app`, LKR 0)
+- [x] **Vercel (Backend):** Connect `ShadeX_DentFlowAI`, Root Directory `backend` — replaces Render/Railway so LKR 0 & no card (`https://dentflow-ai-api.vercel.app`)
+- [x] **Supabase:** Created free project (`dentflow-ai`), ran `schema.sql`, seeded all 6 tables, RLS ON (LKR 0)
+- [x] **Google AI Studio:** Generated free `GEMINI_API_KEY` (LKR 0)
+- [x] **Groq Cloud:** Generated free `GROQ_API_KEY` (LKR 0)
 
 ---
 
 ## 3. Module Checklists (M1–M6)
 
-### M1 — Backend Core, DB Schema & Seed Data | Owner: `____________`
-- [ ] **M1.1** FastAPI project with CORS (`localhost:3000` + `*.vercel.app`) & `/docs` Swagger UI *(starter done)*
-- [ ] **M1.2** Create Supabase PostgreSQL tables: `patients`, `consultations`, `tooth_findings`, `fee_schedule`, `quotes`, `follow_ups`
-- [ ] **M1.3** Write Sri Lankan seed data (8 demo patients incl. *Kasun Perera* — Penicillin allergy, `si`, Tooth 16 RCT + Zirconia Crown, Tooth 37 Scaling, LKR 53,000; 15+ LKR procedures)
-- [ ] **M1.4** CRUD endpoints: `GET/POST /api/v1/queue`, `PATCH /api/v1/queue/{id}/status`, `GET/PUT /api/v1/fees`
-- [ ] **M1.5** Automatic in-memory fallback store if `SUPABASE_URL`/`SUPABASE_KEY` are empty
-- [ ] **M1.6** Deploy backend on Render free tier & verify `/health` and `/docs` load cleanly
+### M1 — Backend Core, DB Schema & Seed Data | Owner: `Shazmina`
+- [x] **M1.1** FastAPI project with CORS (`localhost:3000` + `*.vercel.app`) & `/docs` Swagger UI
+- [x] **M1.2** Create Supabase PostgreSQL tables: `patients`, `consultations`, `tooth_findings`, `fee_schedule`, `quotes`, `follow_ups`
+- [x] **M1.3** Write Sri Lankan seed data (8 demo patients incl. *Kasun Perera* — Penicillin allergy, `si`, Tooth 16 RCT + CBU + Zirconia Crown, Tooth 37 Scaling, LKR 53,000; 16 LKR procedures)
+- [x] **M1.4** CRUD endpoints: `GET/POST /api/v1/queue`, `GET /api/v1/queue/{id}`, `PATCH /api/v1/queue/{id}/status`, `GET/PUT /api/v1/fees`
+- [x] **M1.5** Automatic in-memory fallback store if `SUPABASE_URL`/`SUPABASE_KEY` are empty
+- [x] **M1.6** Deploy backend publicly on Vercel Free Tier (`https://dentflow-ai-api.vercel.app`) & verify `/health` and `/docs`
 
-### M2 — Voice-to-FDI Charting & Dental NLP Engine | Owner: `____________`
-- [ ] **M2.1** `POST /api/v1/voice/parse` accepting raw transcript JSON OR uploaded audio clip (`multipart/form-data`)
-- [ ] **M2.2** Strict JSON Gemini Flash prompt extracting `[{tooth_fdi, surface, condition, procedure_code, fee_lkr, visit_stage, confidence}]` (validate valid FDI `11–48`)
-- [ ] **M2.3** Handle Sri Lankan spoken phrasing (`"upper right 6"` → `16`, `"lower left 7"` → `37`, `"RCT"`, `"scaling"`, `"distal caries"`)
-- [ ] **M2.4** Deterministic regex/keyword fallback parser (fires if key missing, >8s timeout, or invalid JSON)
-- [ ] **M2.5** Return `low_confidence: true` when any confidence `< 0.75` or tooth cannot be mapped
-- [ ] **M2.6** Bundle 3 preloaded sample audio/transcript clips (RCT + Crown, Scaling, Low-Confidence Ambiguous Input)
+### M2 — Voice-to-FDI Charting & Dental NLP Engine | Owner: `Shazmina`
+- [x] **M2.1** `POST /api/v1/voice/parse` accepting raw transcript JSON OR uploaded audio clip (`multipart/form-data`)
+- [x] **M2.2** Strict JSON Gemini Flash prompt extracting `[{tooth_fdi, surface, condition, procedure_code, fee_lkr, visit_stage, confidence}]` (validates valid FDI `11–48`)
+- [x] **M2.3** Handle Sri Lankan spoken phrasing (`"upper right 6"` → `16`, `"lower left 7"` → `37`, `"UR6"`, `"RCT"`, `"scaling"`, `"distal caries"`)
+- [x] **M2.4** Deterministic regex/keyword fallback parser (fires if key missing, >8s timeout, or invalid JSON)
+- [x] **M2.5** Return `low_confidence: true` when any confidence `< 0.75` or tooth cannot be mapped
+- [x] **M2.6** Bundle 3 preloaded sample transcripts (`sample_clips.json` + `GET /api/v1/voice/samples`: RCT + Crown, Scaling & Filling, Low-Confidence Ambiguous Input)
 
 ### M3 — Launch, Queue & Interactive 32-Tooth FDI Chart (Screens 0–2C) | Owner: `____________`
 - [ ] **M3.1** Screen 0 (`/`): Passwordless chair selector (`Chair 01 / 02`), Dentist vs. Receptionist toggle, `"Enter Clinic Workspace"` & `"Jump to Voice Demo"` CTAs
